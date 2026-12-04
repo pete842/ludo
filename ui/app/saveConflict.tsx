@@ -128,7 +128,7 @@ export function SaveConflictPrompt({ conflict, onAnswer, closeModal }: {
         }}>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: V2.brand }}>
-              Save conflict
+              {t('conflict.title')}
             </div>
             <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px' }}>{conflict.game}</div>
             <div style={{ fontSize: '13px', color: V2.fg2, marginTop: '4px' }}>

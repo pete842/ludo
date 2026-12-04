@@ -193,7 +193,7 @@ export function SwitchFirmwareConfirm({ fileName, size, reason, keysOk,
               fontSize: '11px', fontWeight: 700, letterSpacing: '0.07em',
               textTransform: 'uppercase', color: V2.brand,
             }}>
-              Switch firmware
+              {t('firmware.switchFirmware')}
             </div>
             {/* The version belongs in the question, since it is the thing being
                 decided. Falls back to the generic title only when no filename
@@ -251,9 +251,7 @@ export function SwitchFirmwareConfirm({ fileName, size, reason, keysOk,
             }}>
               <FaExclamationTriangle size={13} style={{ color: V2.warning, flexShrink: 0, marginTop: '2px' }} />
               <div style={{ fontSize: '12.5px', color: V2.fg2, lineHeight: 1.55 }}>
-                No prod.keys found here or on RomM. Eden can’t decrypt firmware
-                without it, so games still won’t boot until you upload prod.keys
-                to the Switch platform.
+                {t('firmware.noKeysFound')}
               </div>
             </div>
           )}
@@ -364,7 +362,7 @@ export function SwitchFirmwareProgress({ onDone, closeModal }: {
               fontSize: '11px', fontWeight: 700, letterSpacing: '0.07em',
               textTransform: 'uppercase', color: V2.brand,
             }}>
-              Switch firmware
+              {t('firmware.switchFirmware')}
             </div>
             <div style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px' }}>
               {phase === 'installing' ? t('firmware.unpackingIntoEden') : t('firmware.downloading')}
@@ -392,8 +390,7 @@ export function SwitchFirmwareProgress({ onDone, closeModal }: {
           </div>
 
           <div style={{ fontSize: '12px', color: V2.fgMuted, lineHeight: 1.5 }}>
-            You can close this — the install keeps running and tells you when
-            it’s done.
+            {t('firmware.canClose')}
           </div>
 
           <Focusable noFocusRing flow-children="horizontal"

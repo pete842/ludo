@@ -191,7 +191,7 @@ function Waveform({ wave }: { wave: number[] }) {
       </svg>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: V2.fgMuted, marginTop: '2px' }}>
         <span style={{ width: '14px', height: '10px', borderRadius: '2px', background: 'rgba(161,143,255,0.18)' }} />
-        Evenings, 6 PM – midnight
+        {t('play.evenings')}
       </div>
     </div>
   );
@@ -485,7 +485,7 @@ export function PlayTimePage() {
     <div style={{ ...card, padding: '28px', marginTop: '8px' }}>
       <div style={{ fontSize: '16px', fontWeight: 700 }}>{t('play.noSessions')}</div>
       <div style={{ fontSize: '13px', color: V2.fgMuted, marginTop: '6px', maxWidth: '560px', lineHeight: 1.5 }}>
-        Play a game and your patterns will build up here. Refresh from RomM to include sessions from your other devices.
+        {t('play.noSessionsHint')}
       </div>
     </div>
   ) : (

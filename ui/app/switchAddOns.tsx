@@ -241,7 +241,7 @@ export function SwitchDlcModal({ romId, dlc: installed, server: offered, enabled
           <div style={{
             fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em',
             color: V2.fgMuted, padding: '2px 4px 0',
-          }}>DLC Eden loads</div>
+          }}>{t('eden.dlcLoads')}</div>
           <div style={{
             display: 'flex', flexDirection: 'column',
             borderRadius: V2.radiusCard, background: V2.surface,
@@ -252,7 +252,7 @@ export function SwitchDlcModal({ romId, dlc: installed, server: offered, enabled
             ))}
           </div>
           <div style={{ fontSize: '12px', color: V2.fgMuted, lineHeight: 1.4, padding: '0 4px' }}>
-            Eden has one switch for all of a game’s DLC. To turn a single one off, Ludo renames its file so Eden skips it.
+            {t('eden.dlcExplains')}
           </div>
         </Focusable>
       </Focusable>

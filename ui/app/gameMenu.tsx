@@ -148,7 +148,7 @@ function InSteamChip() {
       fontSize: '10.5px', fontWeight: 700, color: V2.success,
       padding: '2px 7px', borderRadius: '999px', background: 'rgba(74,222,128,0.12)',
     }}>
-      <FaCheck size={9} /> In Steam
+      <FaCheck size={9} /> {t('game.inSteam')}
     </span>
   );
 }

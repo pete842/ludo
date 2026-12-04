@@ -448,7 +448,7 @@ function FileRow({ f }: { f: any }) {
         {/* RomM flags files its scanner can no longer find on disk. */}
         {f?.missing && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: V2.fgMuted }}>
-            <FaExclamationTriangle size={11} />Missing on server
+            <FaExclamationTriangle size={11} />{t('files.missingOnServer')}
           </span>
         )}
       </div>
@@ -1022,7 +1022,7 @@ export function AchievementsTab({ achievements }: { achievements: Achievement[] 
   if (!achievements.length) {
     return (
       <div style={{ padding: '30px 0', color: V2.fgMuted, fontSize: '13px', fontStyle: 'italic', textAlign: 'center' }}>
-        No achievement data for this game.
+        {t('achievements.noData')}
       </div>
     );
   }
@@ -1470,7 +1470,7 @@ export function SaveDataTab({ romId }: { romId: number }) {
   const total = saves.length + states.length;
   if (total === 0) {
     return <div style={{ color: V2.fgMuted, fontSize: '13px', padding: '24px 0', textAlign: 'center', fontStyle: 'italic' }}>
-      No server saves or states for this game yet.
+      {t('saves.noneOnServer')}
     </div>;
   }
 
@@ -2232,8 +2232,7 @@ export function GameDetailPage() {
               color: V2.warning, fontSize: '12px', lineHeight: 1.4, maxWidth: '560px',
             }}>
               <FaUnlink size={12} style={{ marginTop: '2px', flexShrink: 0 }} />
-              <span>This game was removed from RomM. Your downloaded copy still plays, but
-                it can't be downloaded again — keep a backup if you want to be sure of it.</span>
+              <span>{t('game.orphanExplains')}</span>
             </div>
           )}
 
@@ -2347,7 +2346,7 @@ export function GameDetailPage() {
                     step has to say that rather than reading as routine. */}
                 {orphan && (
                   <span style={{ fontSize: '12px', color: V2.warning, maxWidth: '260px', lineHeight: 1.35 }}>
-                    This game is no longer on RomM — deleting it here cannot be undone.
+                    {t('game.orphanDeleteWarning')}
                   </span>
                 )}
               </>

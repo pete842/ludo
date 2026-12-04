@@ -498,7 +498,7 @@ export function DocumentViewer({ romId, file, closeModal }:
               opacity: loaded && !sections.length ? 0 : 1,
               transition: 'max-width 0.3s ease, margin-left 0.3s ease, opacity 0.2s ease',
             }}>
-              <Loading busy={!loaded}><div ref={btnRef('sections')} className="rd-btn" style={glassBtn} onClick={openToc}><ButtonGlyph slot="ok" /><FaListUl size={11} /> Sections</div></Loading>
+              <Loading busy={!loaded}><div ref={btnRef('sections')} className="rd-btn" style={glassBtn} onClick={openToc}><ButtonGlyph slot="ok" /><FaListUl size={11} /> {t('reader.sections')}</div></Loading>
             </div>
             {pdf && loaded && (
               <div ref={btnRef('colors')} className="rd-btn" onClick={toggleColors} title={pdfDark ? t('reader.showOriginal') : t('reader.showDark')}

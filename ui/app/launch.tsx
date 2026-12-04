@@ -120,7 +120,7 @@ function CoreOption({ core, label, recommended, busy, disabled, onSelect }:
             <span style={{
               marginLeft: '7px', fontSize: '9.5px', fontWeight: 800, letterSpacing: '0.04em',
               textTransform: 'uppercase', color: V2.brandHover,
-            }}>recommended</span>
+            }}>{t('launch.recommended')}</span>
           )}
         </div>
         <div style={{ fontSize: '10.5px', color: V2.fgFaint, marginTop: '1px' }}>

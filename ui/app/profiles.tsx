@@ -428,7 +428,7 @@ export function ProfilePickerModal({ closeModal, embedded, onLeaving, solid }:
         </Focusable>
         {list?.steam && (
           <div className="pf-rise" style={{ position: 'relative', fontSize: '12px', color: V2.fgMuted, animationDelay: '120ms' }}>
-            Signed in to Steam as <b style={{ color: V2.fg }}>{list.steam.name}</b>: the profile you pick opens here next time.
+            {t('profiles.steamSignedInPrefix')}<b style={{ color: V2.fg }}>{list.steam.name}</b>{t('profiles.steamSignedInSuffix')}
           </div>
         )}
       </Focusable>
@@ -548,7 +548,7 @@ function ProfileManageModal({ profile, accounts, profiles, onChanged, onPick, on
               )}
               {!accounts.length && (
                 <div style={{ fontSize: '11px', color: V2.fgMuted, padding: '4px 12px 6px', lineHeight: 1.4 }}>
-                  No Steam account is signed in on this machine to link.
+                  {t('profiles.noSteamAccount')}
                 </div>
               )}
               {profile.removable && (

@@ -151,7 +151,7 @@ export function FoldersSection() {
         onClick={busy || (owned && !bad) ? undefined
           : () => (bad ? fixStale(bad) : openActions(kind, label, inUse))}
         right={bad
-          ? <span style={{ fontSize: '13px', fontWeight: 600, color: V2.brandHover }}>Fix</span>
+          ? <span style={{ fontSize: '13px', fontWeight: 600, color: V2.brandHover }}>{t('emu.fix')}</span>
           : owned ? undefined : <FaChevronRight size={12} style={{ color: V2.fgFaint }} />} />
     );
   };
@@ -962,7 +962,7 @@ export function SetupWizard() {
                         <>
                       {/* Only while there is still something to do. */}
                       <div style={{ fontSize: '13px', color: V2.fg2, lineHeight: 1.5 }}>
-                        Scan with your phone, then approve on your RomM server.
+                        {t('wizard.scanThenApprove')}
                       </div>
                       {/* The code is shown alongside the QR, not instead of it:
                           anyone already signed in on another device can go to
@@ -975,7 +975,7 @@ export function SetupWizard() {
                       {qr.status === 'waiting' && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: V2.fgMuted }}>
                           <FaSync size={11} style={{ animation: 'spin 1s linear infinite' }} />
-                          Waiting for approval…
+                          {t('pair.waiting')}
                         </div>
                       )}
                         </>

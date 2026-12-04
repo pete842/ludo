@@ -301,8 +301,7 @@ export function BiosDetailModal({ slug, platformName, seed, onChanged, closeModa
             <UserMenuRow icon={<FaMicrochip size={13} />} label={t('updates.checking')} disabled onSelect={() => {}} />
           ) : !row ? (
             <div style={{ padding: '10px 10px 14px', fontSize: '12px', color: V2.fgMuted, lineHeight: 1.45 }}>
-              RomM holds no firmware for this platform. Upload it under the
-              platform’s Firmware tab and it will show up here.
+              {t('bios.noneForPlatform')}
             </div>
           ) : (
             <>

@@ -1309,7 +1309,7 @@ export const CollectionTile = memo(function CollectionTile({ group, onOpen, focu
       onClick={() => onOpen(group)}
       onActivate={onActivate}
       onButtonDown={onBtnDown}
-      onOKActionDescription="Open"
+      onOKActionDescription={t('tile.open')}
       onOptionsButton={toggleSync}
       onOptionsActionDescription={synced ? 'Sync off' : 'Sync'}
       onFocus={() => { setFocused(true); _tileFocusScrub(selfRef.current, group.label); }} onBlur={() => setFocused(false)}
@@ -1377,7 +1377,7 @@ export const CollectionTile = memo(function CollectionTile({ group, onOpen, focu
               fontSize: '9px', fontWeight: 700, letterSpacing: '0.02em',
               boxShadow: '0 1px 3px rgba(0,0,0,0.5)', pointerEvents: 'auto',
             }}>
-            <FaEllipsisH size={9} /><span>HOLD</span>
+            <FaEllipsisH size={9} /><span>{t('tile.hold')}</span>
           </div>
         )}
       </div>
@@ -1474,7 +1474,7 @@ export const PlatformTile = memo(function PlatformTile({ group, onOpen, focusRef
       ref={setRefs}
       onActivate={onActivate} onClick={() => onOpen(group)}
       onButtonDown={onBtnDown}
-      onOKActionDescription="Open"
+      onOKActionDescription={t('tile.open')}
       onContextMenu={(e: any) => { e.preventDefault(); e.stopPropagation(); openMenu(); }}
       onFocus={() => { setFocused(true); claimFocus(); _tileFocusScrub(selfRef.current, group.label); }}
       onBlur={() => { setFocused(false); releaseFocus(); }}

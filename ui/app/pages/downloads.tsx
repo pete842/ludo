@@ -231,7 +231,7 @@ export function DownloadsPage() {
         <V2StatsSectionBox title={t('downloads.recentlyCompleted')} icon={<FaHistory size={14} />}>
           {recent.length === 0 ? (
             <div style={{ padding: '14px 16px', fontSize: '12px', color: V2.fgMuted }}>
-              Nothing yet — finished downloads will show up here.
+              {t('downloads.nothingYet')}
             </div>
           ) : recent.map((e, i) => (
             <CompletedDownloadRow key={`${e.timestamp}-${i}`} event={e} first={i === 0} />

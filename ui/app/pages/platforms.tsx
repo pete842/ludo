@@ -47,10 +47,7 @@ export function PlatformsPage() {
         fontSize: '12px', color: V2.fgMuted, lineHeight: 1.45,
         padding: '0 4px 24px',
       }}>
-        Turning a platform off stops Ludo reading it from RomM, so your library
-        loads faster and stays smaller. Nothing is deleted — games you already
-        downloaded stay on this device and stay playable. Turn it back on and
-        Ludo fetches that platform again.
+        {t('platforms.explains')}
       </div>
     </Focusable>
   );

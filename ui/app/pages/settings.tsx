@@ -314,8 +314,7 @@ export function RemovedFromRomMSection() {
           padding: '10px 14px', fontSize: '11px', color: V2.fgMuted,
           borderBottom: `1px solid ${V2.border}`,
         }}>
-          Deleted on RomM but still on this device. Deleting removes the game
-          files and its saves together — moved to trash, never unlinked.
+          {t('removed.explains')}
         </div>
         {games.map((g, i) => (
           <div key={g.rom_id} style={{
@@ -405,7 +404,7 @@ export function RecentActivitySection() {
       }}>
         {events.length === 0 ? (
           <div style={{ padding: '14px 16px', fontSize: '12px', color: V2.fgMuted }}>
-            Nothing yet — downloads, collection syncs and save syncs will show up here.
+            {t('activity.nothingYet')}
           </div>
         ) : shown.map((e, i) => {
           const Icon = ACTIVITY_ICONS[e.kind] || FaHistory;

@@ -470,7 +470,7 @@ export function RecapModal({ month: first, closeModal }: { month: string; closeM
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: '88px', flexShrink: 0, fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: V2.fgMuted }}>
-              Your month
+              {t('recap.yourMonth')}
             </div>
             <div ref={setSlot} style={{ flex: 1, minWidth: 0, height: '46px', display: 'flex' }} />
             <div style={{ width: '88px', flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
