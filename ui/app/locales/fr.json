@@ -938,5 +938,11 @@
   "eden.dlcExplains": "Eden a un seul interrupteur pour tous les DLC d'un jeu. Pour en désactiver un seul, Ludo renomme son fichier pour qu'Eden l'ignore.",
   "launch.recommended": "recommandé",
   "eden.dlcLoads": "DLC chargés par Eden",
-  "tile.hold": "TENIR"
+  "tile.hold": "TENIR",
+  "grid.games_one": "{{count}} jeu",
+  "grid.games_other": "{{count}} jeux",
+  "grid.showAll": "Afficher tous les jeux",
+  "grid.showDownloadedOnly": "Afficher seulement les jeux téléchargés",
+  "grid.countDownloaded": "{{shown}} sur {{total}} téléchargés",
+  "grid.noneDownloaded": "Rien dans ce groupe n'est téléchargé. Start / le compteur ouvre le menu pour tout afficher."
 }

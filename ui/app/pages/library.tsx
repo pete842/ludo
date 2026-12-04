@@ -12,7 +12,7 @@ import { Focusable, GamepadButton, Navigation, host, showModal } from "@ludo/hos
 import { toaster } from "../toast";
 import { FaBookmark, FaCheck, FaChevronRight, FaDownload, FaEllipsisH, FaExclamationTriangle, FaGamepad, FaLayerGroup, FaPlay, FaRegClock, FaStopwatch, FaSync, FaTimes } from "react-icons/fa";
 import { LibView, NavId, libBack, libNavigate, navExitPlugin, pushLibView, setLibViewHooks } from "../nav";
-import { _groupsCache, _libGamesCache, libCacheFindGame, getHomeCache, getLibGameHolder, getLibGroupHolder, getLibGroupsHolder, getLibLastTab, libCacheSet, libCacheSetDownloaded, persistGroupsCache, persistHomeCache, setHomeCache, setLibGameHolder, setLibGameOrigin, setLibGroupHolder, setLibGroupsHolder, setLibLastTab, _focusedPlatformSubs, _focusedPlatform, libCacheDelete} from "../libcache";
+import { _groupsCache, _libGamesCache, libCacheFindGame, getHomeCache, getLibGameHolder, getLibGroupHolder, getLibGroupsHolder, getLibLastTab, libCacheSet, libCacheSetDownloaded, persistGroupsCache, persistHomeCache, setHomeCache, setLibGameHolder, setLibGameOrigin, setLibGroupHolder, setLibGroupsHolder, setLibLastTab, _focusedPlatformSubs, _focusedPlatform, libCacheDelete, getGridDownloadedOnly, setGridDownloadedOnly} from "../libcache";
 import { useOffline, useServiceStatus, StaleInfo, _STALE_CHECK_MS, _STALE_RANK, _setStale, _staleInfo, _staleSubs, _clearStale, lastStaleCheck, markStaleChecked} from "../status";
 import { _broadcastLibRefresh, _libRefreshListeners } from "../events";
 import { openRecapNext } from "./recap";
@@ -736,7 +736,10 @@ export function HomePanel({ onOpen, onOpenGroup, onBg, visible }:
   // Collections tab makes. Both still hand the FULL list to onOpenGroup so L1/R1
   // paging inside a collection walks every one of them, as it did before.
   const ownCollections = collections.filter((g) => !g.virtual);
-  const virtualCollections = collections.filter((g) => g.virtual);
+  // Ludo's own Installed collection ends the Recently Downloaded row instead
+  // of sitting among RomM's virtual collections: it is the row's "see all".
+  const installed = collections.find((g) => g.local);
+  const virtualCollections = collections.filter((g) => g.virtual && !g.local);
   // RomM can autogenerate hundreds of virtual collections (377 on a real
   // library): mounting every collage tile cost ~1s of main-thread time each
   // time Home opened on a Deck. Mount a screenful and grow as focus nears
@@ -806,13 +809,20 @@ export function HomePanel({ onOpen, onOpenGroup, onBg, visible }:
       {/* Downloaded — locally installed games, latest download first, so a
           just-downloaded game is one row away instead of a search away. */}
       {downloaded.length > 0 && (
-        <CardRow icon={<FaDownload size={14} />} title={t('home.recentlyDownloaded')} count={downloaded.length}>
+        <CardRow icon={<FaDownload size={14} />} title={t('home.recentlyDownloaded')} count={installed?.count ?? downloaded.length}>
           {downloaded.map((g, i) => (
             <div key={g.rom_id} style={{ width: '132px', flexShrink: 0 }}>
               <GameTile game={g} onOpen={onOpen} onActiveCover={onBg}
                 focusRef={firstList === 'dl' && i === 0 ? firstRef : undefined} focusable={visible} />
             </div>
           ))}
+          {/* The row keeps its 15 latest; the tile at its end is every game on
+              this machine, the count on the header says how many. */}
+          {installed && (
+            <div key={installed.key} style={{ width: '132px', flexShrink: 0 }}>
+              <CollectionTile group={installed} onOpen={openCollection} focusable={visible} />
+            </div>
+          )}
         </CardRow>
       )}
 
@@ -2040,8 +2050,18 @@ export function LibraryGamesPage() {
   const firstTileRef = useAutoFocus(!loading && games.length > 0, group?.key);
 
   const backId = returnFocusRomId();
-  const grid = useVirtualGrid(games.length, `${group?.key}:${loading}`, backId == null ? -1 : games.findIndex((g) => g.rom_id === backId));
-  const gamesRef = useRef(games); gamesRef.current = games;
+  // "Downloaded only": what is on this machine, out of the group's whole
+  // list. One setting for every grid, remembered; the actions menu flips it.
+  // `games` stays the whole group for the actions (Download missing, Remove
+  // downloaded) and their counts; `shown` is what the grid paints. Installed
+  // shows everything it has.
+  const [dlOnly, setDlOnly] = useState(getGridDownloadedOnly);
+  const filtering = dlOnly && !group?.local;
+  const shown = useMemo(() => filtering ? games.filter((g) => g.is_downloaded) : games, [games, filtering]);
+  const toggleDlOnly = () => { const v = !dlOnly; setGridDownloadedOnly(v); setDlOnly(v); };
+
+  const grid = useVirtualGrid(shown.length, `${group?.key}:${loading}:${filtering}`, backId == null ? -1 : shown.findIndex((g) => g.rom_id === backId));
+  const gamesRef = useRef(shown); gamesRef.current = shown;
 
   // Stable identity across renders so memo(GameTile) isn't invalidated every
   // time the page re-renders (e.g. on background-art / progress updates). The
@@ -2112,11 +2132,11 @@ export function LibraryGamesPage() {
   const gridKey = JSON.stringify(grid.segments);
   const gridTiles = useMemo(() => grid.segments.flatMap((segment) => [
     ...(segment.before > 0 ? [<div key={`gap-${segment.start}`} aria-hidden style={{ gridColumn: '1 / -1', height: segment.before }} />] : []),
-    ...games.slice(segment.start, segment.end).map((g, i) => (
+    ...shown.slice(segment.start, segment.end).map((g, i) => (
       <GameTile key={g.rom_id} game={g} onOpen={openGame} onActiveCover={setBgUri}
         focusRef={gameTileRef(g.rom_id, segment.start + i === 0)} index={segment.start + i} onFocusIdx={grid.onFocus} />
     )),
-  ]), [games, gridKey]);
+  ]), [shown, gridKey]);
 
   // L1 / R1 page through sibling groups (same mode) without backing out.
   // (`siblings` is declared above for the prefetch logic.)
@@ -2334,8 +2354,10 @@ export function LibraryGamesPage() {
     showModal(
       <CollectionActionsModal
         title={group?.label || 'Library'} isCollection={isCollection} isVirtual={isVirtual} isSynced={isSynced}
+        isLocal={!!group?.local}
         platformSlug={!isCollection ? (group?.slug || '') : ''}
         missing={missing} downloaded={downloaded} syncing={!!syncJob}
+        downloadedOnly={dlOnly} onToggleDownloadedOnly={toggleDlOnly}
         onSyncMissing={syncMissing} onToggleSync={toggleSync} onRemove={doRemove} />,
     );
   };
@@ -2514,7 +2536,8 @@ export function LibraryGamesPage() {
               )}
               {!loading && (prog
                 ? `${progPct}%${prog.speed ? `   ·   ${formatSpeed(prog.speed)}` : ''}${formatEta(progEta) ? `   ·   ${formatEta(progEta)} left` : ''}`
-                : `${games.length} ${games.length === 1 ? 'game' : 'games'}`)}
+                : filtering ? t('grid.countDownloaded', { shown: shown.length, total: games.length })
+                : t('grid.games', { count: games.length }))}
               {/* Kebab affordance — signals the count opens an actions menu. */}
               {!loading && !prog && (
                 <FaEllipsisH size={10} style={{ flexShrink: 0, opacity: actHot ? 0.9 : 0.55 }} />
@@ -2544,11 +2567,13 @@ export function LibraryGamesPage() {
 
       {loading ? (
         <GamesGridSkeleton />
-      ) : games.length === 0 ? (
-        <div style={{ padding: '16px', color: V2.fgMuted, fontSize: '13px' }}>{t('grid.noGamesInGroup')}</div>
+      ) : shown.length === 0 ? (
+        <div style={{ padding: '16px', color: V2.fgMuted, fontSize: '13px' }}>
+          {filtering && games.length > 0 ? t('grid.noneDownloaded') : t('grid.noGamesInGroup')}
+        </div>
       ) : (
-        <div ref={grid.ref}><Focusable noFocusRing {...NAV_MAINTAIN_X} onButtonDown={(e: any) => grid.navigate(e, games)}
-          key={`${group.key}:${reloadTick}`}
+        <div ref={grid.ref}><Focusable noFocusRing {...NAV_MAINTAIN_X} onButtonDown={(e: any) => grid.navigate(e, shown)}
+          key={`${group.key}:${reloadTick}:${filtering}`}
           className={`romm-games-grid ${slideDir === 1 ? 'lib-slide-r' : 'lib-slide-l'}`}
           style={{
             display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))',

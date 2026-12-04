@@ -938,5 +938,11 @@
   "eden.dlcExplains": "Eden has one switch for all of a game’s DLC. To turn a single one off, Ludo renames its file so Eden skips it.",
   "launch.recommended": "recommended",
   "eden.dlcLoads": "DLC Eden loads",
-  "tile.hold": "HOLD"
+  "tile.hold": "HOLD",
+  "grid.games_one": "{{count}} game",
+  "grid.games_other": "{{count}} games",
+  "grid.showAll": "Show all games",
+  "grid.showDownloadedOnly": "Show downloaded only",
+  "grid.countDownloaded": "{{shown}} of {{total}} downloaded",
+  "grid.noneDownloaded": "Nothing from this group is downloaded. Start / the count opens the menu to show all games."
 }
