@@ -58,3 +58,12 @@ test("a different Steam page under ours is kept", () => {
   s = push(s, LIB); s = push(s, "/library/app/999"); s = push(s, LIB);
   assert.equal(exitDelta(s, own), 1, "another game's page is where the user came from");
 });
+
+test("the run as recorded on the device: Home, tile, library, tile, app running, library", () => {
+  // debug.log, 2026-12-04: "popping 4; recorded 6/6: /library/home > /library/app/… >
+  // /romm-sync-library > /library/app/… > /apprunning > */romm-sync-library".
+  let s = push(push(emptyShadow(), HOME), TILE);
+  s = push(s, LIB); s = push(s, TILE); s = push(s, RUN); s = push(s, LIB);
+  assert.equal(exitDelta(s, own), 4, "to the first tile page; Steam's next B is Home");
+  assert.equal(s.entries[s.index - 4].path, TILE);
+});
