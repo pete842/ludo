@@ -47,8 +47,11 @@ running Decky. `title_ids` tries the matching subdirectory first. Run
 and commit the result. An arch with no build of its own falls back to
 filename-only identification, as described above.
 
-- `aarch64/libsigil.so`: the same upstream commit `8a3b008`, built by
-  `scripts/build_sigil.sh` in a `debian:bookworm` arm64 container. All 29
-  upstream tests pass. Links libc only, highest requirement `GLIBC_2.33`, the
+- `aarch64/libsigil.so`: upstream commit `4d94424`, the same as the x86-64
+  build, by `scripts/build_sigil.sh` in a `debian:bookworm` arm64 container
+  (gcc 12.2, glibc 2.36). All 66 upstream tests pass; the exported symbols are
+  the x86-64 build's. Links libc only, highest requirement `GLIBC_2.33`, the
   same floor as the x86-64 build. Tested on an AYN Odin 3 running Armada OS
-  (glibc 2.43).
+  (glibc 2.43). The previous build here was `8a3b008`, from before Sigil's
+  save collect/restore API: `sigil_saves.available()` was False on ARM, and
+  identification lacked the fixes between the two commits.
