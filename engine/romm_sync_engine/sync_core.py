@@ -1376,24 +1376,47 @@ def resolve_wiiu_rom(rom_path):
     return path, path.parent
 
 
-def is_own_upload(last_uploaded, local_path, server_file):
+def _whole_seconds(stamp):
+    """An ISO timestamp as whole UTC seconds, or None if it doesn't parse."""
+    try:
+        dt = datetime.datetime.fromisoformat(str(stamp).replace('Z', '+00:00'))
+    except (TypeError, ValueError):
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=datetime.timezone.utc)
+    return int(dt.timestamp())
+
+
+def is_own_upload(last_uploaded, uploaded_rows, local_path, server_file):
     """True when `server_file` is the copy this device uploaded from `local_path`.
 
-    `last_uploaded` maps a path to the (size, mtime) it had when its upload
-    succeeded. The file must be unchanged since, and the server copy the same
-    size: a newer state from another device would differ in size (RetroArch
-    states of the same game vary with what is in memory) or arrive after a
-    local change, which resets the fingerprint match.
+    `uploaded_rows` maps a path to the (id, updated_at) of the server record
+    its last accepted upload produced; `last_uploaded` to the (size, mtime) it
+    had when last synced. The server copy must be that very record, untouched
+    since (a newer upload from another device moves updated_at or makes a new
+    record), and the local file unchanged since. Size alone is not enough:
+    many cores write fixed-size states, so another device's newer state is
+    often the same size as ours, and last_uploaded is also written after
+    downloads. No record (e.g. after a restart) answers False, which falls
+    back to the ordinary download rules.
     """
+    if not isinstance(server_file, dict):
+        return False
+    row = uploaded_rows.get(str(local_path))
+    if not row or row[0] is None or row[1] is None:
+        return False
+    # The upload reply carries microseconds; a later GET of the same record
+    # truncates to whole seconds (measured on RomM 5.5). Compare seconds.
+    if (server_file.get('id') != row[0]
+            or _whole_seconds(server_file.get('updated_at')) != _whole_seconds(row[1])
+            or _whole_seconds(row[1]) is None):
+        return False
     try:
         st = Path(local_path).stat()
     except OSError:
         return False
     fp = last_uploaded.get(str(local_path))
-    if not fp or tuple(fp) != (st.st_size, st.st_mtime):
-        return False
-    size = server_file.get('file_size_bytes') if isinstance(server_file, dict) else None
-    return size == st.st_size
+    return bool(fp) and tuple(fp) == (st.st_size, st.st_mtime)
 
 
 def _standalone_appimage_dirs():
@@ -3314,6 +3337,9 @@ class RomMClient:
         # Save types whose /downloaded endpoint this server answered 404 for —
         # see confirm_save_downloaded.
         self._confirm_unsupported = set()
+        # str(local path) -> (id, updated_at) of the server record its last
+        # accepted upload created or updated. See is_own_upload.
+        self.uploaded_rows = {}
 
         # True when the last full ROM fetch dropped one or more pages, so the
         # games it returned are a subset of the library rather than all of it.
@@ -6820,6 +6846,9 @@ class RomMClient:
                                     f"— treating as a conflict")
                                 return False if overwrite else 'conflict'
                             logging.info(f"Upload accepted ({response.status_code}): id={file_id}, file={server_filename}")
+                            if response_data.get('id') is not None:
+                                self.uploaded_rows[str(file_path)] = (
+                                    response_data.get('id'), response_data.get('updated_at'))
                             return True
                     except Exception as parse_error:
                         logging.debug(f"Upload accepted but response not parseable: {response.text[:200]}")
@@ -7067,6 +7096,8 @@ class RomMClient:
                         server_filename = response_data.get('file_name', romm_filename)
                         if save_state_id:
                             logging.info(f"Upload accepted ({response.status_code}): id={save_state_id}, file={server_filename}")
+                            self.uploaded_rows[str(file_path)] = (
+                                save_state_id, response_data.get('updated_at'))
                             return save_state_id, server_filename
                         else:
                             logging.warning(f"Upload accepted but no ID in response: {response_data}")
@@ -19220,8 +19251,10 @@ class AutoSyncManager:
                 return None
 
             def _is_own_upload(local_path, server_file):
-                return is_own_upload(getattr(self, 'last_uploaded', None) or {},
-                                     local_path, server_file)
+                return is_own_upload(
+                    getattr(self, 'last_uploaded', None) or {},
+                    getattr(self.romm_client, 'uploaded_rows', None) or {},
+                    local_path, server_file)
 
             def should_download_file(local_path, server_file, file_type):
                 """Determine if we should download.
@@ -19251,8 +19284,8 @@ class AutoSyncManager:
                 # timestamp rule below took the server copy for newer and
                 # downloaded the very file this device had just sent (with a
                 # .backup of the identical original). States carry no content
-                # hash; the local file unchanged since its last successful upload
-                # and a server copy of the same size identify it.
+                # hash on older servers; the server record our upload produced,
+                # untouched since, and the local file unchanged identify it.
                 if _is_own_upload(local_path, server_file):
                     self.log(f"     → Server copy is this device's own upload, keeping local")
                     return False, f"{file_type} is this device's own upload"

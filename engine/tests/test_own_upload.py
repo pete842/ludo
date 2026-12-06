@@ -4,8 +4,10 @@ Run with `python3 engine/tests/test_own_upload.py`.
 
 RomM stamps a state with the time it received it, later than the file's
 mtime, so closing a game pulled back the .state.auto Ludo had uploaded a
-minute before (and left an identical .backup). The upload fingerprint of an
-unchanged file plus the server copy's size identify our own upload.
+minute before (and left an identical .backup). The server record the upload
+produced (id + updated_at, untouched since) plus an unchanged local file
+identify our own upload; size alone would mistake another device's newer
+fixed-size state for ours.
 """
 
 import os
@@ -32,15 +34,28 @@ def main():
     f.write_bytes(b'x' * 1000)
     st = f.stat()
     uploaded = {str(f): (st.st_size, st.st_mtime)}
-    check("own upload", is_own_upload(uploaded, f, {'file_size_bytes': 1000}), True)
+    rows = {str(f): (42, '2026-12-07T10:00:05+00:00')}
+    ours = {'id': 42, 'updated_at': '2026-12-07T10:00:05+00:00', 'file_size_bytes': 1000}
+    check("own upload", is_own_upload(uploaded, rows, f, ours), True)
+    # Measured on RomM 5.5: the upload reply has microseconds, a GET doesn't.
+    check("upload reply microseconds vs GET whole seconds", is_own_upload(
+        uploaded, {str(f): (42, '2026-12-07T10:00:05.720260+00:00')}, f, ours), True)
     check("fingerprint saved as JSON list", is_own_upload(
-        {str(f): [st.st_size, st.st_mtime]}, f, {'file_size_bytes': 1000}), True)
-    check("other device, other size", is_own_upload(uploaded, f, {'file_size_bytes': 1200}), False)
-    check("never uploaded", is_own_upload({}, f, {'file_size_bytes': 1000}), False)
+        {str(f): [st.st_size, st.st_mtime]}, rows, f, ours), True)
+    # Fixed-size states: another device's newer state is often the same size.
+    check("other device, same size, same record updated", is_own_upload(
+        uploaded, rows, f, dict(ours, updated_at='2026-12-07T11:30:00+00:00')), False)
+    check("other device, same size, new record", is_own_upload(
+        uploaded, rows, f, dict(ours, id=43)), False)
+    check("no upload record (restart, or last sync was a download)",
+          is_own_upload(uploaded, {}, f, ours), False)
+    check("never synced", is_own_upload({}, rows, f, ours), False)
+    check("record without updated_at", is_own_upload(
+        uploaded, {str(f): (42, None)}, f, dict(ours, updated_at=None)), False)
     f.write_bytes(b'y' * 1000)
     os.utime(f, (st.st_mtime + 30, st.st_mtime + 30))
-    check("changed since upload", is_own_upload(uploaded, f, {'file_size_bytes': 1000}), False)
-    check("missing file", is_own_upload(uploaded, f.with_suffix('.x'), {'file_size_bytes': 1000}), False)
+    check("changed since upload", is_own_upload(uploaded, rows, f, ours), False)
+    check("missing file", is_own_upload(uploaded, rows, f.with_suffix('.x'), ours), False)
 
     print()
     print(f"{len(FAILURES)} failure(s)" if FAILURES else "all checks passed")
