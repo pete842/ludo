@@ -4,7 +4,7 @@ Run with `python3 engine/tests/test_core_romm_names.py`.
 
 RomM calls Dreamcast "Dreamcast" (slug dc, folder dreamcast) and the map only
 knew "Sega Dreamcast", so the game page offered no core at all although the
-buildbot ships flycast. Same for 3DS, Wii, Wii U and Xbox. Since beta.29 the
+buildbot ships flycast. Same for 3DS, Wii and Wii U. Since beta.29 the
 keyword map covers Dreamcast and Wii (rommapp/ludo#63), and its bare 'wii'
 must not drag Dolphin onto the Wii U.
 """
@@ -38,8 +38,9 @@ def main():
     check('Wii', cands('Nintendo Wii', 'wii'), ['dolphin'])
     check('Wii U', cands('Wii U', 'wiiu'), ['cemu'])
     check('Nintendo Wii U', cands('Nintendo Wii U', 'wiiu'), ['cemu'])
-    check('Xbox', cands('Xbox', 'xbox'), ['xemu'])
-    check('Xbox 360 is not xemu', cands('Xbox 360', 'xbox360'), [])
+    # Not offered until BIOS and saves are handled (launch-only otherwise).
+    check('Xbox not offered yet', cands('Xbox', 'xbox'), [])
+    check('Xbox 360 not offered', cands('Xbox 360', 'xbox360'), [])
     check('GameCube unchanged', cands('Nintendo GameCube', 'ngc'), ['dolphin'])
     check('DS unchanged', cands('Nintendo DS', 'nds'), ['desmume', 'melonds', 'melondsds'])
 

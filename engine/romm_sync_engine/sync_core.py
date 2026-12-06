@@ -7669,16 +7669,16 @@ class RetroArchInterface:
             'Microsoft - MSX': ['bluemsx', 'fmsx'],
             'Commodore - Amiga': ['puae', 'fsuae'],
             # RomM's own names and slugs for these, which none of the entries above
-            # spell and the keyword map below does not cover. Exact keys, not
-            # keywords: 'xbox' would also catch "Xbox 360", which xemu can't run.
+            # spell and the keyword map below does not cover. No Xbox here
+            # although the buildbot ships xemu: it needs a boot ROM, a flash BIOS
+            # and a disk image Ludo can't provide, and its saves live inside that
+            # image, so it waits for full support rather than launch-only.
             'Nintendo 3DS': ['citra'],
             '3ds': ['citra'],
             'n3ds': ['citra'],
             'Nintendo Wii U': ['cemu'],
             'Wii U': ['cemu'],
             'wiiu': ['cemu'],
-            'Xbox': ['xemu'],
-            'xbox': ['xemu'],
         }
         
         # Mapping from RomM emulator names to RetroArch save directory names
