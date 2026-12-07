@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { applyAppImageUpdate, getPlayTime, setMostPlayedHome, checkForUpdate, clearRecentActivity, downloadUpdate, enablePlatform, refreshFromRomm, deleteOrphanGame, getAccountUsername, getCheckOnStartup, getConfig, getFetchBenchmark, getLibraryAutoUpdate, getLoggingEnabled, getOrphanGames, getPlatformSync, getPluginVersion, getRecentActivity, getResumeStateEnabled, getRetrodeckButtonEnabled, getSteamTileStatus, getUpdateChannel, getVirtualCollectionsVisible, getScreenshotMode, setScreenshotModeRpc, isDebugMode, logout, rebuildLibrary, setCheckOnStartup, setLibraryAutoUpdate, setResumeStateEnabled, setRetrodeckButtonEnabled, setSteamTile, setSyncIndicatorRpc, setUpdateChannel, setVirtualCollectionsVisibleRpc, timeColdFetch, updateLoggingEnabled, getSyncIndicator} from "../rpc";
+import { applyAppImageUpdate, getPlayTime, setMostPlayedHome, checkForUpdate, clearRecentActivity, downloadUpdate, enablePlatform, refreshFromRomm, deleteOrphanGame, getAccountUsername, getCheckOnStartup, getConfig, getFetchBenchmark, getLibraryAutoUpdate, getLoggingEnabled, getOrphanGames, getPlatformSync, getPluginVersion, getRecentActivity, getResumeStateEnabled, getSaveStateOnQuit, setSaveStateOnQuit, getRetrodeckButtonEnabled, getSteamTileStatus, getUpdateChannel, getVirtualCollectionsVisible, getScreenshotMode, setScreenshotModeRpc, isDebugMode, logout, rebuildLibrary, setCheckOnStartup, setLibraryAutoUpdate, setResumeStateEnabled, setRetrodeckButtonEnabled, setSteamTile, setSyncIndicatorRpc, setUpdateChannel, setVirtualCollectionsVisibleRpc, timeColdFetch, updateLoggingEnabled, getSyncIndicator} from "../rpc";
 import { getRegionOrder } from "../rpc";
 import { LOCALES, detectedLocale, getLocaleSetting, setLocaleSetting, t } from "../i18n";
 import { GameActionButton, UpdateActionBtn, V2Button, V2Segment, V2SettingsRow, V2SettingsSection, V2Switch, _gameLabel, V2CardRow, RSwitchTrack, PickerModal} from "../kit";
@@ -658,6 +658,14 @@ export function SettingsPage() {
       .then((v) => { _setResumeStatesPref(!!v); setResumeStates(!!v); })
       .catch(() => { /* leave the last known value */ });
   }, []);
+  // Gameplay: RetroArch saves a state each time a game closes. On unless
+  // the backend says otherwise, which is also its default.
+  const [saveOnQuit, setSaveOnQuit] = useState<boolean>(false);
+  useEffect(() => {
+    getSaveStateOnQuit()
+      .then((v) => setSaveOnQuit(!!v))
+      .catch(() => { /* leave the default */ });
+  }, []);
   // Saves: the live upload pill. No local mirror of the value — the pill's own
   // cached pref IS the state, and writing to it re-renders this row and the
   // pill together, so the switch and the thing it controls cannot disagree.
@@ -788,6 +796,15 @@ export function SettingsPage() {
     } catch {
       setResumeStates(!enabled);
       _setResumeStatesPref(!enabled);
+    }
+  };
+
+  const handleSaveOnQuitToggle = async (enabled: boolean) => {
+    setSaveOnQuit(enabled);
+    try {
+      await setSaveStateOnQuit(enabled);
+    } catch {
+      setSaveOnQuit(!enabled);
     }
   };
 
@@ -1333,6 +1350,14 @@ export function SettingsPage() {
             subtitle={t('settings.resumeStatesHint')}
             onClick={() => handleResumeStatesToggle(!resumeStates)}
             right={<V2Switch checked={resumeStates} />}
+          />
+          <V2CardRow
+            divider
+            icon={<FaSave size={16} />}
+            title={t('settings.saveStateOnQuit')}
+            subtitle={t('settings.saveStateOnQuitHint')}
+            onClick={() => handleSaveOnQuitToggle(!saveOnQuit)}
+            right={<V2Switch checked={saveOnQuit} />}
           />
           <V2CardRow
             divider

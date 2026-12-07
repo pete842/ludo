@@ -4,6 +4,7 @@ import { usePendingUploads, useServiceStatus } from "../status";
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { getRecentActivity, toggleCollectionSync } from "../rpc";
+import { pollEvery } from "../poll";
 import { _forceGamepadFocus } from "../shell";
 import { v2Page } from "../focus";
 import { Focusable } from "@ludo/host";
@@ -106,9 +107,8 @@ export function DownloadsPage() {
         if (alive && res?.events) setRecent(res.events.filter((e) => e.kind === 'download'));
       } catch { /* transient */ }
     };
-    load();
-    const iv = setInterval(load, 5000);
-    return () => { alive = false; clearInterval(iv); };
+    const stop = pollEvery(load, 5000);
+    return () => { alive = false; stop(); };
   }, []);
 
   // Same mount-focus dance as StatsPage: internally pushed views get no focus
