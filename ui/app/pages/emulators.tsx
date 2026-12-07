@@ -9,7 +9,7 @@ import { V2_FOCUS_STYLE, v2Page } from "../focus";
 import { libBack, libNavigate } from "../nav";
 import { GameActionButton, MODAL_SCRIM_INSET, UserMenuRow, V2CardRow, V2SettingsSection } from "../kit";
 import { _forceGamepadFocus } from "../shell";
-import { useEmulatorStatus } from "../emulator";
+import { emulatorAdvice, useEmulatorStatus } from "../emulator";
 // Settings ▸ Emulators — every emulator Ludo drives, one row each in the same
 // shape: the name, where it lives, and a line about how it was found. A opens
 // that emulator's own page (RetroArch/RetroDECK: its cores) or its build choice
@@ -76,7 +76,7 @@ export function EmulatorsPage() {
                 : 'no cores installed'}
             </span>
           </span>
-        ) : t('emulators.installToPlay')}
+        ) : t('emulators.installToPlay', { name: emulatorAdvice(status).name })}
         onClick={() => libNavigate('/romm-sync-cores')}
         right={<FaChevronRight size={12} style={{ color: V2.fgFaint }} />} />
     );
